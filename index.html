@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aumento de Cupo</title>
+    <!-- Cargamos Tailwind CSS para el diseño responsivo y utilidades -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes elegantes de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Configuración de fuentes personalizadas */
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+        .font-serif-elegant {
+            font-family: 'Playfair Display', serif;
+        }
+        .font-sans-clean {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Fondo degradado elegante y profundo con tono cálido */
+        body {
+            background: radial-gradient(circle at center, #3b0d1e 0%, #1f0510 55%, #0f0207 100%);
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Animación de latido suave para el corazón principal y brillo */
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 15px rgba(244, 63, 94, 0.6));
+            }
+            15% {
+                transform: scale(1.18);
+                filter: drop-shadow(0 0 28px rgba(251, 191, 36, 0.85));
+            }
+            30% {
+                transform: scale(1.04);
+            }
+            45% {
+                transform: scale(1.14);
+                filter: drop-shadow(0 0 25px rgba(244, 63, 94, 0.9));
+            }
+        }
+
+        .animate-heartbeat {
+            animation: heartbeat 2.4s infinite ease-in-out;
+        }
+
+        /* Brillo dorado sutil en el borde de la tarjeta */
+        .glass-card {
+            background: rgba(38, 10, 21, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.7),
+                0 0 40px rgba(225, 29, 72, 0.25),
+                inset 0 0 20px rgba(251, 191, 36, 0.08);
+        }
+
+        /* Gradiente brillante para el texto destacado */
+        .text-gold-rose {
+            background: linear-gradient(135deg, #fff1f2 0%, #fda4af 45%, #fde047 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 24px rgba(244, 63, 94, 0.35);
+        }
+
+        /* Lienzo de partículas en el fondo */
+        #hearts-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Capa interactiva para clics */
+        #interaction-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative text-rose-50">
+
+    <!-- Lienzo donde se dibujan y animan cientos de corazones flotantes y destellos -->
+    <canvas id="hearts-canvas"></canvas>
+
+    <!-- Capa invisible para detectar toques/clics en cualquier lugar y lanzar explosiones de corazones -->
+    <div id="interaction-layer" title="Haz clic o toca en cualquier lugar para enviar más amor"></div>
+
+    <!-- Contenedor Principal Centrado -->
+    <main class="relative z-10 max-w-2xl w-full mx-auto text-center pointer-events-none">
+        
+        <!-- Corazones decorativos flotando alrededor de la tarjeta -->
+        <div class="absolute -top-8 -left-4 sm:-left-8 text-rose-400 opacity-80 animate-bounce" style="animation-duration: 3.2s;">
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 drop-shadow-[0_0_12px_rgba(251,113,133,0.8)]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </div>
+
+        <div class="absolute -top-6 -right-3 sm:-right-7 text-amber-300 opacity-90 animate-pulse" style="animation-duration: 2.5s;">
+            <svg class="w-8 h-8 sm:w-10 sm:h-10 drop-shadow-[0_0_15px_rgba(252,211,77,0.9)]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </div>
+
+        <div class="absolute -bottom-7 left-6 sm:left-12 text-pink-400 opacity-85 animate-pulse" style="animation-duration: 3.8s;">
+            <svg class="w-9 h-9 sm:w-11 sm:h-11 drop-shadow-[0_0_12px_rgba(244,114,182,0.8)]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </div>
+
+        <div class="absolute -bottom-8 -right-2 sm:-right-6 text-rose-500 opacity-90 animate-bounce" style="animation-duration: 2.9s;">
+            <svg class="w-11 h-11 sm:w-14 sm:h-14 drop-shadow-[0_0_16px_rgba(244,63,94,0.9)]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </div>
+
+        <!-- Tarjeta Central Elegante -->
+        <div class="glass-card rounded-3xl p-8 sm:p-12 md:p-14 transition-transform duration-500 pointer-events-auto">
+            
+            <!-- Corona de corazones superiores -->
+            <div class="flex items-center justify-center gap-3 mb-6">
+                <span class="text-amber-300 text-lg sm:text-xl opacity-80">✦</span>
+                <svg class="w-6 h-6 text-pink-300 opacity-90" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <!-- Corazón central animado -->
+                <div class="animate-heartbeat mx-1">
+                    <svg class="w-14 h-14 sm:w-16 sm:h-16 text-rose-500" viewBox="0 0 24 24" fill="url(#heartGradient)">
+                        <defs>
+                            <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fb7185" />
+                                <stop offset="50%" stop-color="#e11d48" />
+                                <stop offset="100%" stop-color="#fbbf24" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <svg class="w-6 h-6 text-pink-300 opacity-90" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span class="text-amber-300 text-lg sm:text-xl opacity-80">✦</span>
+            </div>
+
+            <!-- Saludo Principal -->
+            <h1 class="font-serif-elegant text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-tight mb-4 text-gold-rose">
+                Hola, mi nombre es Juan.
+            </h1>
+
+            <!-- Línea divisoria ornamental dorada -->
+            <div class="flex items-center justify-center gap-3 my-5">
+                <div class="h-[1px] w-16 sm:w-24 bg-gradient-to-r from-transparent via-amber-300/70 to-rose-400"></div>
+                <span class="text-rose-400 text-sm">♥</span>
+                <div class="h-[1px] w-16 sm:w-24 bg-gradient-to-l from-transparent via-amber-300/70 to-rose-400"></div>
+            </div>
+
+            <!-- Mensaje Secundario Emotivo -->
+            <p class="font-script text-4xl sm:text-5xl md:text-6xl text-rose-200 drop-shadow-[0_2px_12px_rgba(251,113,133,0.5)] leading-relaxed my-4">
+                ¡Te queremos con todo el corazón!
+            </p>
+
+            <!-- Botón interactivo para lanzar lluvia de corazones -->
+            <div class="mt-8 flex flex-col items-center gap-3">
+                <button id="love-burst-btn" 
+                    class="group relative inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full font-sans-clean font-semibold text-sm sm:text-base text-white bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 shadow-[0_0_25px_rgba(244,63,94,0.6)] hover:shadow-[0_0_35px_rgba(251,191,36,0.85)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer">
+                    <span>Enviar más corazones</span>
+                    <svg class="w-5 h-5 text-amber-200 group-hover:scale-125 transition-transform" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </button>
+                <span class="text-xs sm:text-sm text-rose-200/70 font-sans-clean">
+                    Toca la pantalla en cualquier lugar para crear destellos de amor ✨
+                </span>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        /**
+         * Sistema de animación de partículas de corazones brillantes y flotantes
+         * Utiliza HTML5 Canvas para renderizar suavemente cientos de corazones en tonos
+         * rojos, rosas y dorados con efectos de brillo y movimiento orgánico.
+         */
+        (function() {
+            const canvas = document.getElementById('hearts-canvas');
+            const ctx = canvas.getContext('2d');
+            const interactionLayer = document.getElementById('interaction-layer');
+            const burstBtn = document.getElementById('love-burst-btn');
+
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            // Paleta de colores románticos y cálidos (rojos, rosas, dorados)
+            const palette = [
+                { fill: '#fb7185', glow: 'rgba(251, 113, 133, 0.7)' }, // Rosa cálido
+                { fill: '#f43f5e', glow: 'rgba(244, 63, 94, 0.75)' },  // Rojo carmesí brillante
+                { fill: '#e11d48', glow: 'rgba(225, 29, 72, 0.7)' },   // Rojo pasión
+                { fill: '#fda4af', glow: 'rgba(253, 164, 175, 0.65)' },// Rosa pastel luminoso
+                { fill: '#fbbf24', glow: 'rgba(251, 191, 36, 0.8)' },  // Dorado cálido
+                { fill: '#fde047', glow: 'rgba(253, 224, 71, 0.75)' }, // Destello oro claro
+                { fill: '#f472b6', glow: 'rgba(244, 114, 182, 0.7)' }  // Magenta suave
+            ];
+
+            let hearts = [];
+            let sparkles = [];
+
+            // Ajustar tamaño del canvas al redimensionar la ventana
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            /**
+             * Clase que representa un corazón individual flotante o de explosión
+             */
+            class Heart {
+                constructor(x, y, isBurst = false) {
+                    this.isBurst = isBurst;
+                    this.x = x !== undefined ? x : Math.random() * width;
+                    this.y = y !== undefined ? y : height + Math.random() * 100;
+                    
+                    const colorObj = palette[Math.floor(Math.random() * palette.length)];
+                    this.color = colorObj.fill;
+                    this.glow = colorObj.glow;
+
+                    if (isBurst) {
+                        // Configuración para corazones que salen disparados al hacer clic
+                        const angle = Math.random() * Math.PI * 2;
+                        const speed = Math.random() * 5 + 2;
+                        this.vx = Math.cos(angle) * speed;
+                        this.vy = Math.sin(angle) * speed - 2;
+                        this.size = Math.random() * 14 + 8;
+                        this.alpha = 1;
+                        this.decay = Math.random() * 0.015 + 0.01;
+                        this.gravity = 0.06;
+                    } else {
+                        // Configuración para corazones ambientales que flotan suavemente hacia arriba
+                        this.size = Math.random() * 16 + 6;
+                        this.vy = -(Math.random() * 1.1 + 0.4);
+                        this.vx = (Math.random() - 0.5) * 0.6;
+                        this.alpha = Math.random() * 0.65 + 0.25;
+                        this.wobbleSpeed = Math.random() * 0.03 + 0.01;
+                        this.wobbleOffset = Math.random() * Math.PI * 2;
+                    }
+
+                    this.rotation = (Math.random() - 0.5) * 0.5;
+                    this.rotationSpeed = (Math.random() - 0.5) * 0.02;
+                }
+
+                update() {
+                    if (this.isBurst) {
+                        this.x += this.vx;
+                        this.y += this.vy;
+                        this.vy += this.gravity;
+                        this.alpha -= this.decay;
+                        this.rotation += this.rotationSpeed * 2;
+                    } else {
+                        this.wobbleOffset += this.wobbleSpeed;
+                        this.x += this.vx + Math.sin(this.wobbleOffset) * 0.6;
+                        this.y += this.vy;
+                        this.rotation += this.rotationSpeed;
+
+                        // Reiniciar en la parte inferior cuando sale por arriba
+                        if (this.y < -50) {
+                            this.y = height + 40;
+                            this.x = Math.random() * width;
+                        }
+                    }
+                }
+
+                draw(ctx) {
+                    if (this.alpha <= 0) return;
+
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.rotation);
+                    ctx.globalAlpha = Math.max(0, this.alpha);
+
+                    // Efecto de brillo suave
+                    ctx.shadowBlur = 14;
+                    ctx.shadowColor = this.glow;
+                    ctx.fillStyle = this.color;
+
+                    // Dibujo vectorial preciso de un corazón usando curvas de Bézier
+                    const s = this.size;
+                    ctx.beginPath();
+                    ctx.moveTo(0, s * 0.3);
+                    ctx.bezierCurveTo(-s * 0.5, -s * 0.3, -s, s * 0.1, 0, s * 0.85);
+                    ctx.bezierCurveTo(s, s * 0.1, s * 0.5, -s * 0.3, 0, s * 0.3);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.restore();
+                }
+            }
+
+            /**
+             * Clase para pequeños destellos dorados y rosados en el ambiente
+             */
+            class Sparkle {
+                constructor() {
+                    this.reset();
+                }
+
+                reset() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.size = Math.random() * 2.2 + 0.5;
+                    this.alpha = Math.random();
+                    this.speed = Math.random() * 0.02 + 0.008;
+                    this.growing = Math.random() > 0.5;
+                    this.color = Math.random() > 0.4 ? '#fde047' : '#fda4af';
+                }
+
+                update() {
+                    if (this.growing) {
+                        this.alpha += this.speed;
+                        if (this.alpha >= 1) this.growing = false;
+                    } else {
+                        this.alpha -= this.speed;
+                        if (this.alpha <= 0) this.reset();
+                    }
+                }
+
+                draw(ctx) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, this.alpha * 0.8);
+                    ctx.fillStyle = this.color;
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            // Inicializar población base de corazones flotantes y destellos
+            function initParticles() {
+                const heartCount = Math.min(75, Math.floor((width * height) / 14000));
+                for (let i = 0; i < heartCount; i++) {
+                    const h = new Heart();
+                    h.y = Math.random() * height; // Distribuir por toda la pantalla al inicio
+                    hearts.push(h);
+                }
+
+                for (let i = 0; i < 60; i++) {
+                    sparkles.push(new Sparkle());
+                }
+            }
+
+            // Crear una explosión de corazones en unas coordenadas específicas
+            function spawnHeartBurst(x, y, amount = 18) {
+                for (let i = 0; i < amount; i++) {
+                    hearts.push(new Heart(x, y, true));
+                }
+            }
+
+            // Bucle principal de animación
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Actualizar y dibujar destellos
+                for (let i = 0; i < sparkles.length; i++) {
+                    sparkles[i].update();
+                    sparkles[i].draw(ctx);
+                }
+
+                // Actualizar y dibujar corazones
+                for (let i = hearts.length - 1; i >= 0; i--) {
+                    const h = hearts[i];
+                    h.update();
+                    h.draw(ctx);
+
+                    // Eliminar corazones de explosión que ya se desvanecieron
+                    if (h.isBurst && h.alpha <= 0) {
+                        hearts.splice(i, 1);
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            // Eventos interactivos: clic o toque en pantalla
+            interactionLayer.addEventListener('click', (e) => {
+                spawnHeartBurst(e.clientX, e.clientY, 20);
+            });
+
+            interactionLayer.addEventListener('touchstart', (e) => {
+                for (let i = 0; i < e.touches.length; i++) {
+                    spawnHeartBurst(e.touches[i].clientX, e.touches[i].clientY, 16);
+                }
+            }, { passive: true });
+
+            // Evento del botón central para lluvia masiva de corazones
+            burstBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const rect = burstBtn.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                // Múltiples ráfagas alrededor de la tarjeta
+                spawnHeartBurst(centerX, centerY, 35);
+                setTimeout(() => spawnHeartBurst(width * 0.25, height * 0.4, 20), 150);
+                setTimeout(() => spawnHeartBurst(width * 0.75, height * 0.4, 20), 300);
+            });
+
+            // Arrancar animación al cargar
+            window.addEventListener('load', () => {
+                initParticles();
+                animate();
+                // Pequeña bienvenida visual en el centro
+                setTimeout(() => {
+                    spawnHeartBurst(width / 2, height / 2, 24);
+                }, 400);
+            });
+        })();
+    </script>
+</body>
+</html>
